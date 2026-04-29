@@ -1,0 +1,28 @@
+# 环境配置（包含 API Key，不可提交）
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 上传文件
+uploads/
+output/
+
+# 日志
+server/*.log
+
+# 临时文件
+*.tmp
+*.temp
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

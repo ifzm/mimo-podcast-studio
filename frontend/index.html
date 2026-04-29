@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiMo Podcast Studio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="22" stroke="#00D4AA" stroke-width="2"/>
+                        <rect x="14" y="20" width="20" height="12" rx="6" fill="#00D4AA" opacity="0.15" stroke="#00D4AA" stroke-width="1.5"/>
+                        <circle cx="24" cy="26" r="3" fill="#00D4AA"/>
+                        <path d="M24 29v6" stroke="#00D4AA" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="18" cy="35" r="1.5" fill="#00D4AA"/>
+                        <circle cx="24" cy="35" r="1.5" fill="#00D4AA"/>
+                        <circle cx="30" cy="35" r="1.5" fill="#00D4AA"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>MiMo Podcast Studio</h1>
+                    <span class="logo-subtitle">Powered by Xiaomi MiMo</span>
+                </div>
+            </div>
+            <nav class="header-nav">
+                <a href="#" class="nav-link active" data-tab="upload">上传文件</a>
+                <a href="#" class="nav-link" data-tab="history">历史记录</a>
+            </nav>
+        </header>
+
+        <main class="app-main">
+            <!-- 工具说明 -->
+            <section class="tips-section">
+                <div class="tips-card">
+                    <div class="tips-header">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="var(--primary)">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+                        </svg>
+                        <h3>工作原理</h3>
+                    </div>
+                    <div class="tips-steps">
+                        <div class="tip-step">
+                            <span class="tip-num">1</span>
+                            <div class="tip-text">
+                                <strong>上传文件</strong> — 拖拽或选择音视频文件，自动提取音频并降噪
+                            </div>
+                        </div>
+                        <div class="tip-step">
+                            <span class="tip-num">2</span>
+                            <div class="tip-text">
+                                <strong>AI 转写</strong> — MiMo V2 Omni 模型精准识别对话内容
+                            </div>
+                        </div>
+                        <div class="tip-step">
+                            <span class="tip-num">3</span>
+                            <div class="tip-text">
+                                <strong>预览脚本</strong> — 自动改编为主持人+嘉宾的播客对话
+                            </div>
+                        </div>
+                        <div class="tip-step">
+                            <span class="tip-num">4</span>
+                            <div class="tip-text">
+                                <strong>生成音频</strong> — 确认后用 MiMo TTS 合成完整播客
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tips-note">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--warning)">
+                            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                        </svg>
+                        <span>TTS 语音合成会消耗 API 额度，建议先预览脚本确认无误后再点击生成</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 上传区域 -->
+            <section id="tab-upload" class="tab-content active">
+                <div class="upload-card">
+                    <div class="card-header">
+                        <h2>上传音视频文件</h2>
+                        <p>支持 MP4、MP3、WAV、M4A、WEBM 等格式</p>
+                    </div>
+
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-icon">
+                            <svg viewBox="0 0 64 64" fill="none">
+                                <rect x="8" y="16" width="48" height="36" rx="4" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/>
+                                <path d="M32 28v16M26 34l6-6 6 6" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <p class="drop-text">拖拽文件到此处，或 <span class="drop-link">点击选择文件</span></p>
+                        <p class="drop-hint">支持视频和音频格式，最大 500MB</p>
+                        <input type="file" id="fileInput" accept="video/*,audio/*,.mp4,.mp3,.wav,.m4a,.webm,.ogg,.flac" hidden>
+                    </div>
+
+                    <div class="file-info" id="fileInfo" style="display:none;">
+                        <div class="file-badge">
+                            <span class="file-icon">🎬</span>
+                            <span class="file-name" id="fileName"></span>
+                            <span class="file-size" id="fileSize"></span>
+                        </div>
+                        <button class="btn btn-primary" id="startBtn" onclick="startTranscribe()">
+                            <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                                <path d="M6 4l10 6-10 6V4z"/>
+                            </svg>
+                            开始转写
+                        </button>
+                    </div>
+
+                    <div class="config-panel">
+                        <h3>声音配置</h3>
+                        <div class="config-grid">
+                            <div class="config-item">
+                                <label for="voiceHost">主持人声音</label>
+                                <select id="voiceHost">
+                                    <option value="茉莉">茉莉 — 知性女声</option>
+                                    <option value="冰糖">冰糖 — 活泼女声</option>
+                                </select>
+                            </div>
+                            <div class="config-item">
+                                <label for="voiceGuest">嘉宾声音</label>
+                                <select id="voiceGuest">
+                                    <option value="白桦">白桦 — 成熟男声</option>
+                                    <option value="苏打">苏打 — 阳光男声</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 转写进度 -->
+            <section id="tab-progress" class="tab-content" style="display:none;">
+                <div class="progress-card">
+                    <h2>处理进度</h2>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <div class="steps-list" id="stepsList"></div>
+                </div>
+            </section>
+
+            <!-- 转写结果 & 播客生成 -->
+            <section id="tab-transcript" class="tab-content" style="display:none;">
+                <div class="result-card">
+                    <div class="card-header">
+                        <h2>转写完成</h2>
+                        <p id="transcriptMeta"></p>
+                    </div>
+
+                    <!-- 转写文本 -->
+                    <div class="transcript-section">
+                        <h3>原始转写文本</h3>
+                        <pre class="transcript-text" id="transcriptText"></pre>
+                    </div>
+
+                    <!-- 播客生成按钮 -->
+                    <div class="generate-section" id="generateSection">
+                        <h3>生成播客音频</h3>
+                        <p class="generate-desc">确认脚本无误后，点击生成按钮使用 TTS 合成播客音频。此步骤会消耗 API 额度。</p>
+                        <div class="generate-actions">
+                            <button class="btn btn-primary" id="generateBtn" onclick="generatePodcast()">
+                                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                                    <path d="M6 4l10 6-10 6V4z"/>
+                                </svg>
+                                生成播客音频
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="generate-progress" id="generateProgress" style="display:none;">
+                        <div class="gen-loading">
+                            <div class="gen-spinner"></div>
+                            <span class="gen-spinner-text" id="genStatus">正在生成播客脚本...</span>
+                        </div>
+                    </div>
+
+                    <!-- 播客结果 -->
+                    <div id="podcastResult" style="display:none;">
+                        <!-- 音频播放器 -->
+                        <div class="audio-player" id="audioPlayer">
+                            <div class="custom-player">
+                                <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                                    <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" id="playIcon">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </button>
+                                <div class="player-info">
+                                    <span class="player-title" id="playerTitle">播客节目</span>
+                                    <span class="player-time">
+                                        <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+                                    </span>
+                                </div>
+                                <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" oninput="seekAudio(this.value)">
+                                <div class="volume-control">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" class="vol-icon">
+                                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                                    </svg>
+                                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="100" oninput="setVolume(this.value)">
+                                </div>
+                            </div>
+                            <audio id="podcastAudio"></audio>
+                            <a class="btn btn-download" id="downloadBtn" href="#" download="podcast_output.mp3">
+                                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+                                    <path d="M10 3v10m0 0l-4-4m4 4l4-4M4 15h12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                下载播客 MP3 音频
+                            </a>
+                        </div>
+
+                        <!-- 播客脚本 -->
+                        <div class="podcast-script" id="podcastScript">
+                            <h3>播客脚本</h3>
+                            <div class="script-title" id="scriptTitle"></div>
+                            <div class="script-content" id="scriptContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 历史记录 -->
+            <section id="tab-history" class="tab-content" style="display:none;">
+                <div class="history-card">
+                    <div class="card-header">
+                        <h2>历史记录</h2>
+                        <p>所有处理记录保存在本地，可随时查看</p>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <p class="history-empty">暂无记录</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <span class="footer-logo">MiMo Podcast Studio</span>
+                    <span class="footer-desc">基于 Xiaomi MiMo 大模型的音视频智能处理工具</span>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>Powered by <a href="https://platform.xiaomimimo.com" target="_blank">Xiaomi MiMo</a> V2 Omni / V2.5 TTS</span>
+                <span>© 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
